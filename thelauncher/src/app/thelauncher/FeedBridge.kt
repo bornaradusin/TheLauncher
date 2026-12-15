@@ -33,6 +33,7 @@ import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
 import com.android.launcher3.Utilities
 import com.kieronquinn.app.smartspacer.sdk.SmartspacerConstants
+import com.patrykmichalik.opto.core.setBlocking
 
 class FeedBridge(private val context: Context) {
 
@@ -89,6 +90,37 @@ class FeedBridge(private val context: Context) {
     }
 
     private fun customBridgeAvailable() = customBridgeOrNull()?.isAvailable() == true
+
+    private val refusalPrefs by lazy { context.getSharedPreferences("feed_bridge", Context.MODE_PRIVATE) }
+
+    private fun googleAppVersion(): Long = runCatching {
+        androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(
+            context.packageManager.getPackageInfo(GOOGLE_APP, 0),
+        )
+    }.getOrDefault(-1L)
+
+    /**
+     * The installed Google app refuses to show its feed here: since 17.83 it serves only system
+     * apps. Forgotten when the Google app changes version, in case Google takes it back.
+     */
+    fun googleRefuses(): Boolean = refusalPrefs.getLong(KEY_REFUSED_BY, -2L) == googleAppVersion()
+
+    /** The Google app refused the companion: turn the feed off and say why, once. */
+    fun onGoogleRefused() {
+        if (googleRefuses()) return
+        refusalPrefs.edit().putLong(KEY_REFUSED_BY, googleAppVersion()).apply()
+        Log.w(TAG, "The Google app refuses to show its feed in this launcher")
+        val prefs2 = app.thelauncher.preferences2.PreferenceManager2.getInstance(context)
+        prefs2.enableFeed.setBlocking(false)
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            android.widget.Toast.makeText(context, R.string.feed_refused_toast, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** The feed connected: whatever refused before has changed its mind. */
+    fun onGoogleAnswered() {
+        if (refusalPrefs.contains(KEY_REFUSED_BY)) refusalPrefs.edit().remove(KEY_REFUSED_BY).apply()
+    }
 
     fun isInstalled(): Boolean {
         return customBridgeAvailable() || !shouldUseFeed || bridgePackages.any { it.isAvailable() }
@@ -186,8 +218,9 @@ class FeedBridge(private val context: Context) {
         private const val OVERLAY_ACTION = "com.android.launcher3.WINDOW_OVERLAY"
         private const val GOOGLE_APP = "com.google.android.googlequicksearchbox"
         const val OWN_BRIDGE_PACKAGE = "app.thelauncher.feed"
+        private const val KEY_REFUSED_BY = "refused_by_google_version"
         /** The version of TheLauncher Feed inside this build (feedbridge/build.gradle). */
-        private const val OWN_BRIDGE_VERSION = 3L
+        private const val OWN_BRIDGE_VERSION = 4L
 
         private val whitelist = mutableMapOf<String, Long?>()
 

@@ -44,6 +44,8 @@ The Google app only shows its feed to specially built apps, so TheLauncher reach
 
 **Feed theme** picks light, dark, or the Google app's own setting.
 
+Since its version 17.83 (December 2026), the Google app no longer shows its feed in launchers that aren't built into the phone. When it refuses, TheLauncher turns **Show feed** off and says so under it. Uninstalling the Google app's updates (Android's **Settings › Apps › Google › ⋮ › Uninstall updates**) brings the feed back until the Google app updates again.
+
 ## Wallpaper
 
 - **Scroll wallpaper** moves the wallpaper as you swipe between pages.

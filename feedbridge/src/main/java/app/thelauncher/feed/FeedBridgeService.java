@@ -131,9 +131,11 @@ public class FeedBridgeService extends Service {
                 }, REBIND_DELAY_MS);
             }
 
+            /** The Google app said no: since 17.83 it only serves system apps' feeds. */
             @Override
             public void onNullBinding(ComponentName name) {
                 disconnect(this);
+                refused(cb);
             }
         };
         Intent intent = new Intent(OVERLAY_ACTION)
@@ -152,6 +154,7 @@ public class FeedBridgeService extends Service {
         }
         if (!bound) {
             Log.w(TAG, "Couldn't reach the Google app's feed");
+            refused(cb);
             return;
         }
         synchronized (mConnections) {
@@ -162,6 +165,13 @@ public class FeedBridgeService extends Service {
             cb.asBinder().linkToDeath(() -> disconnect(connection), 0);
         } catch (RemoteException e) {
             disconnect(connection);
+        }
+    }
+
+    private static void refused(IBridgeCallback cb) {
+        try {
+            cb.onRefused();
+        } catch (RemoteException ignored) {
         }
     }
 

@@ -212,6 +212,8 @@
     <string name="folder_icon_size">Folder icon size</string>
     <string name="high_refresh_rate">Highest refresh rate</string>
     <string name="high_refresh_rate_desc">Runs the home screen and drawer at your screen\'s top rate, like 120 Hz, even on phones that keep other apps at 60</string>
+    <string name="feed_refused_by_google">The Google app\'s latest version no longer shows its feed in other launchers. To get it back, uninstall the Google app\'s updates in Android\'s settings. TheLauncher tries again when the Google app updates</string>
+    <string name="feed_refused_toast">Feed turned off: the Google app no longer shows its feed in other launchers. Details in Settings › Home screen</string>
     <string name="feed_needs_companion">Needs the TheLauncher Feed app to reach the Google feed</string>
     <string name="feed_get_companion">Install TheLauncher Feed</string>
     <string name="smartspace_music_recognition">Now Playing: songs heard nearby</string>

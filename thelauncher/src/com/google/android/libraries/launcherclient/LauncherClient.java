@@ -282,6 +282,7 @@ public class LauncherClient {
         long now = android.os.SystemClock.uptimeMillis();
         if (now - mLastConnectAttempt < STUCK_FEED_RETRY_MS) return;
         if (app.thelauncher.FeedBridge.Companion.getInstance(mActivity).needsCompanionApp()) return;
+        if (app.thelauncher.FeedBridge.Companion.getInstance(mActivity).googleRefuses()) return;
         android.util.Log.i("LauncherClient", "Feed not attached, reconnecting");
         reconnect();
     }

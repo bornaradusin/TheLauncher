@@ -7,6 +7,7 @@ import android.os.RemoteException;
 
 import amirz.aidlbridge.IBridge;
 import amirz.aidlbridge.IBridgeCallback;
+import app.thelauncher.FeedBridge;
 
 public class LauncherClientBridge extends IBridgeCallback.Stub implements ServiceConnection {
     private static final String INTERFACE_DESCRIPTOR = "amirz.aidlbridge.IBridge";
@@ -36,6 +37,7 @@ public class LauncherClientBridge extends IBridgeCallback.Stub implements Servic
                     e.printStackTrace();
                 }
             } else {
+                FeedBridge.Companion.getInstance(mClientService.getContext()).onGoogleAnswered();
                 mClientService.onServiceConnected(name, service);
                 mConnectionName = name;
             }
@@ -57,6 +59,12 @@ public class LauncherClientBridge extends IBridgeCallback.Stub implements Servic
     public void onBindingDied(ComponentName name) {
         onServiceDisconnected(name);
         new android.os.Handler(android.os.Looper.getMainLooper()).post(mClientService::rebind);
+    }
+
+    /** Called by TheLauncher Feed 1.3 and later when the Google app turns it away. */
+    @Override
+    public void onRefused() {
+        FeedBridge.Companion.getInstance(mClientService.getContext()).onGoogleRefused();
     }
 
     @Override

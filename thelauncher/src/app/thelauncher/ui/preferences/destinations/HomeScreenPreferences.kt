@@ -182,7 +182,11 @@ fun HomeScreenPreferences(
         var companionOutdated by androidx.compose.runtime.remember {
             androidx.compose.runtime.mutableStateOf(app.thelauncher.FeedBridge.getInstance(feedContext).companionOutdated())
         }
+        var googleRefuses by androidx.compose.runtime.remember {
+            androidx.compose.runtime.mutableStateOf(app.thelauncher.FeedBridge.getInstance(feedContext).googleRefuses())
+        }
         androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+            googleRefuses = app.thelauncher.FeedBridge.getInstance(feedContext).googleRefuses()
             needsCompanion = app.thelauncher.FeedBridge.getInstance(feedContext).needsCompanionApp()
             companionOutdated = app.thelauncher.FeedBridge.getInstance(feedContext).companionOutdated()
             onPauseOrDispose { }
@@ -193,6 +197,7 @@ fun HomeScreenPreferences(
                 label = stringResource(id = R.string.minus_one_enable),
                 description = when {
                     !feedAvailable -> stringResource(id = R.string.minus_one_unavailable)
+                    googleRefuses -> stringResource(id = R.string.feed_refused_by_google)
                     needsCompanion && companionOutdated -> stringResource(id = R.string.feed_companion_outdated)
                     needsCompanion -> stringResource(id = R.string.feed_needs_companion)
                     else -> null

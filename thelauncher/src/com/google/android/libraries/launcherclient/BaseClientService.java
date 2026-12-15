@@ -30,6 +30,10 @@ public class BaseClientService implements ServiceConnection {
                 : this;
     }
 
+    final Context getContext() {
+        return mContext;
+    }
+
     /** The other end was replaced (updated or reinstalled): this binding will never come back. */
     final void rebind() {
         boolean wasConnected = mConnected;
