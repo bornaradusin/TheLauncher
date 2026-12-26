@@ -1,6 +1,11 @@
 # TheLauncher
 
 Open-source Android home screen launcher.
+<p align="right">
+  <a href="https://www.buymeacoffee.com/bornaradusin">
+    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" width="140">
+  </a>
+</p>
 
 ## Features
 
